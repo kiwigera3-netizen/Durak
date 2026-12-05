@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Дурак онлайн</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:#f4f5fb;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(120% 70% at 50% 0,#33276b 0,#161433 45%,#0b0b18 100%) fixed}
+#app{max-width:480px;margin:0 auto;padding:16px 16px 24px;text-align:center}
+button,input{font:inherit}
+button{border:0;cursor:pointer;color:inherit;background:none}
+button:active{transform:scale(.97)}
+.btn{display:block;width:100%;margin:10px 0;padding:15px;border-radius:16px;font-weight:700;background:linear-gradient(135deg,#ffd35c,#ff9f43);color:#231600;box-shadow:0 8px 22px #ff9f4340}
+.btn.alt{background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 1px #ffffff22}
+.logo{font-size:44px;font-weight:900;letter-spacing:6px;margin:28px 0 0;background:linear-gradient(135deg,#fff,#b9a8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.suits{letter-spacing:12px;opacity:.5;margin:0 0 26px}
+.panel{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:20px;padding:14px;margin:12px 0;backdrop-filter:blur(8px)}
+.label{display:block;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:1px;opacity:.6;margin:6px 0}
+input{width:100%;padding:14px;border-radius:14px;border:1px solid #ffffff26;background:#00000040;color:#fff;text-align:center;outline:none}
+input:focus{border-color:#ffd35c}
+.seg{display:flex;gap:6px;background:#0000004d;border-radius:14px;padding:5px;margin-bottom:12px}
+.seg button{flex:1;padding:10px 4px;border-radius:10px;font-weight:600;opacity:.65}
+.seg button.on{background:#6c5ce7;opacity:1;box-shadow:0 4px 12px #6c5ce766}
+.seg button:disabled{opacity:.2}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.top h2{margin:0;font-size:19px}
+.icon{width:40px;height:40px;border-radius:12px;background:#ffffff14;font-size:18px}
+.code{font-size:34px;font-weight:900;letter-spacing:8px;color:#ffd35c}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{background:#ffffff14;border-radius:99px;padding:5px 11px;font-size:13px}
+.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.seat{border-radius:16px;padding:12px 4px;background:#ffffff0d;border:1px dashed #ffffff2b;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.seat.full{border-style:solid}
+.ava{width:42px;height:42px;margin:0 auto 5px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;background:linear-gradient(135deg,#8e7bff,#4bc6ff)}
+.seat:not(.full) .ava{background:#ffffff14}
+.foes{display:flex;justify-content:center;gap:6px}
+.foe{flex:1;max-width:92px;min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 2px;border-radius:14px;border:2px solid transparent}
+.foe.att{border-color:#ffd35c;background:#ffd35c1a}.foe.def{border-color:#ff6b81;background:#ff6b811a}
+.backs{display:flex;justify-content:center;height:22px;margin-top:3px}
+.back{width:14px;height:21px;border-radius:3px;margin-left:-7px;border:1px solid #ffffffb0;background:repeating-linear-gradient(45deg,#6c5ce7 0 3px,#4834b5 3px 6px)}
+.back:first-child{margin-left:0}
+.mid{display:flex;align-items:center;justify-content:space-between;margin:12px 4px 0;font-size:13px}
+.deck{position:relative;width:80px;height:62px}
+.deck .card{position:absolute;left:24px;top:6px;transform:rotate(90deg) scale(.75)}
+.deck .back{position:absolute;left:0;top:0;width:42px;height:61px;margin:0;border-radius:7px;box-shadow:2px 2px 0 #2b1f73,4px 4px 8px #0008}
+.trump{font-size:26px}.trump.red{color:#ff6b81}
+.scene{perspective:900px;margin:6px 0 10px}
+#table{transform:rotateX(20deg);min-height:250px;display:flex;flex-wrap:wrap;gap:14px 20px;align-content:center;justify-content:center;padding:18px 8px;border-radius:46%/30%;background:radial-gradient(ellipse at center,#1f9d78,#0e5a4c 70%,#093b36);border:7px solid #2a2150;box-shadow:0 0 0 2px #8e7bff66,0 22px 40px #000a,inset 0 0 50px #0007}
+.pair{position:relative;width:70px;height:104px}
+.pair .card{position:absolute;top:0;left:0}.pair .card+.card{top:20px;left:15px;rotate:10deg}
+.card{flex:none;position:relative;width:58px;height:84px;padding:0;border-radius:9px;background:linear-gradient(160deg,#fff,#e6e6f0);color:#1c1c2e;box-shadow:0 5px 12px #0007}
+.card b{position:absolute;top:4px;left:6px;font-size:17px;line-height:1;text-align:center}
+.card b small{display:block;font-size:13px}
+.card i{position:absolute;right:5px;bottom:3px;font-style:normal;font-size:30px}
+.card.red{color:#d7263d}
+.card.new{animation:deal .38s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes deal{from{opacity:0;transform:translateY(-70px) rotateY(90deg) scale(1.3)}}
+.card.target{outline:3px dashed #ffd35c}
+#hand{display:flex;justify-content:safe center;overflow-x:auto;padding:20px 12px 8px}
+#hand .card{margin-left:-8px;transition:transform .15s}
+#hand .card:first-child{margin-left:0}
+#hand .card.on{transform:translateY(-10px);box-shadow:0 0 0 2px #ffd35c,0 8px 16px #0008}
+#hand .card.off{filter:brightness(.6)}
+#hand .card.sel{transform:translateY(-18px)}
+.status{display:inline-block;margin:6px 0;padding:7px 16px;border-radius:99px;background:#00000059;font-weight:600}
+.actions{display:flex;gap:10px}
+#timer{height:5px;border-radius:3px;background:#ffffff1f;overflow:hidden;margin-top:8px}
+#timer span{display:block;height:100%;background:linear-gradient(90deg,#ff6b81,#ffd35c)}
+#error{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;background:#d7263d;border-radius:14px;padding:12px;text-align:center;display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="error"></div>
+<script>
+'use strict';
+// ───── Правила игры ─────
+// Чистые правила игры: никакой сети, только состояние и ходы.
+const SUITS = ['S', 'H', 'D', 'C'];
+const LOWEST = { 24: 9, 36: 6, 52: 2 };
+
+const parse = (c) => ({ suit: c.slice(-1), rank: Number(c.slice(0, -1)) });
+
+function shuffledDeck(size) {
+  const ranks = Array.from({ length: 15 - LOWEST[size] }, (_, i) => LOWEST[size] + i);
+  const d = SUITS.flatMap((s) => ranks.map((r) => r + s));
+  for (let i = d.length - 1; i > 0; i--) {
+    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+    [d[i], d[j]] = [d[j], d[i]];
+  }
+  return d;
+}
+
+function createGame(ids, mode = 'podkidnoy', size = 36) {
+  if (ids.length < 2 || ids.length > 6) throw new Error('Нужно от 2 до 6 игроков');
+  if (ids.length * 6 > size) throw new Error('Для такой колоды слишком много игроков');
+  const deck = shuffledDeck(size);
+  // Козырь — нижняя карта колоды (берём карты с конца массива).
+  const trumpCard = deck[0];
+  const g = {
+    mode, deck, trumpCard, trump: parse(trumpCard).suit,
+    players: ids.map((id) => ({ id, hand: deck.splice(-6) })),
+    table: [], taking: false, passed: new Set(), over: false, fool: null,
+    attacker: 0, defender: 1,
+  };
+  let best = 99;
+  g.players.forEach((p, i) => p.hand.forEach((c) => {
+    const { suit, rank } = parse(c);
+    if (suit === g.trump && rank < best) { best = rank; g.attacker = i; }
+  }));
+  g.defender = nextActive(g, g.attacker);
+  return g;
+}
+
+function nextActive(g, from) {
+  const n = g.players.length;
+  for (let k = 1; k <= n; k++) {
+    const i = (from + k) % n;
+    if (g.players[i].hand.length) return i;
+  }
+  return from;
+}
+
+function beats(g, attack, defense) {
+  const a = parse(attack), d = parse(defense);
+  if (a.suit === d.suit) return d.rank > a.rank;
+  return d.suit === g.trump;
+}
+
+const uncovered = (g) => g.table.filter((p) => !p.d).length;
+const tableRanks = (g) => new Set(g.table.flatMap((p) => [p.a, p.d]).filter(Boolean).map((c) => parse(c).rank));
+
+function canAttack(g, i, card) {
+  if (g.over || i === g.defender || !g.players[i].hand.includes(card)) return false;
+  if (!g.table.length) return i === g.attacker;
+  if (g.table.length >= 6) return false;
+  if (uncovered(g) + 1 > g.players[g.defender].hand.length) return false;
+  return tableRanks(g).has(parse(card).rank);
+}
+
+function canDefend(g, i, card, target) {
+  const pair = g.table[target];
+  return !g.over && i === g.defender && !g.taking && !!pair && !pair.d &&
+    g.players[i].hand.includes(card) && beats(g, pair.a, card);
+}
+
+function canTransfer(g, i, card) {
+  if (g.over || g.mode !== 'perevodnoy' || i !== g.defender || g.taking) return false;
+  if (!g.table.length || g.table.length >= 6 || g.table.some((p) => p.d)) return false;
+  if (!g.players[i].hand.includes(card)) return false;
+  if (parse(card).rank !== parse(g.table[0].a).rank) return false;
+  // Следующему игроку должно хватить карт, чтобы отбить всё.
+  const next = nextActive(g, i);
+  return next !== i && g.players[next].hand.length >= g.table.length + 1;
+}
+
+const canTake = (g, i) => !g.over && i === g.defender && !g.taking && uncovered(g) > 0;
+
+const canPass = (g, i) => !g.over && i !== g.defender && g.players[i].hand.length > 0 &&
+  g.table.length > 0 && (g.taking || uncovered(g) === 0) && !g.passed.has(i);
+
+const remove = (hand, card) => hand.splice(hand.indexOf(card), 1);
+
+function act(g, id, action) {
+  const i = g.players.findIndex((p) => p.id === id);
+  if (i < 0) throw new Error('Вы не в этой игре');
+  const { type, card, target } = action;
+  const hand = g.players[i].hand;
+  if (type === 'attack' && canAttack(g, i, card)) {
+    remove(hand, card); g.table.push({ a: card, d: null }); g.passed.clear();
+  } else if (type === 'defend' && canDefend(g, i, card, target)) {
+    remove(hand, card); g.table[target].d = card; g.passed.clear();
+  } else if (type === 'transfer' && canTransfer(g, i, card)) {
+    const next = nextActive(g, i);
+    remove(hand, card); g.table.push({ a: card, d: null }); g.passed.clear();
+    g.defender = next;
+  } else if (type === 'take' && canTake(g, i)) {
+    g.taking = true; g.passed.clear();
+  } else if (type === 'pass' && canPass(g, i)) {
+    g.passed.add(i);
+  } else {
+    throw new Error('Так ходить нельзя');
+  }
+  settle(g);
+}
+
+// Завершает розыгрыш, когда больше ждать нечего.
+function settle(g) {
+  if (!g.table.length) return;
+  const def = g.players[g.defender];
+  const allCovered = uncovered(g) === 0;
+  const everyonePassed = g.players.every((p, i) => i === g.defender || !p.hand.length || g.passed.has(i));
+  const defenderDone = allCovered && !g.taking && (!def.hand.length || g.table.length >= 6);
+  if (!defenderDone && !((g.taking || allCovered) && everyonePassed)) return;
+
+  const took = g.taking;
+  if (took) def.hand.push(...g.table.flatMap((p) => [p.a, p.d]).filter(Boolean));
+  const oldDefender = g.defender;
+  // Добор: сначала атакующий, затем по кругу, защищавшийся последним.
+  const n = g.players.length;
+  const order = [];
+  for (let k = 0; k < n; k++) {
+    const i = (g.attacker + k) % n;
+    if (i !== oldDefender) order.push(i);
+  }
+  order.push(oldDefender);
+  for (const i of order) {
+    while (g.players[i].hand.length < 6 && g.deck.length) g.players[i].hand.push(g.deck.pop());
+  }
+  g.table = []; g.taking = false; g.passed.clear();
+
+  const left = g.players.filter((p) => p.hand.length);
+  if (left.length <= 1) {
+    g.over = true; g.fool = left[0] ? left[0].id : null;
+    return;
+  }
+  g.attacker = !took && g.players[oldDefender].hand.length ? oldDefender : nextActive(g, oldDefender);
+  g.defender = nextActive(g, g.attacker);
+}
+
+// То, что можно показать конкретному игроку: чужие карты скрыты.
+function viewFor(g, id) {
+  const me = g.players.findIndex((p) => p.id === id);
+  const hand = me < 0 ? [] : g.players[me].hand;
+  return {
+    mode: g.mode, trump: g.trump, trumpCard: g.trumpCard, deckSize: g.deck.length,
+    table: g.table, taking: g.taking, over: g.over, fool: g.fool, me, hand,
+    attacker: g.attacker, defender: g.defender,
+    players: g.players.map((p, i) => ({ id: p.id, count: p.hand.length, passed: g.passed.has(i) })),
+    moves: {
+      attack: hand.filter((c) => canAttack(g, me, c)),
+      transfer: hand.filter((c) => canTransfer(g, me, c)),
+      defend: Object.fromEntries(hand.map((c) => [c, g.table.map((_, t) => t).filter((t) => canDefend(g, me, c, t))])),
+      take: me >= 0 && canTake(g, me),
+      pass: me >= 0 && canPass(g, me),
+    },
+  };
+}
+
+
+// ───── Приложение ─────
+const opts = { mode: 'podkidnoy', deck: 36, max: 2, time: 30 };
+const PREFIX = 'durak-room-v1-';
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const app = document.getElementById('app');
+const SYM = { S: '♠', H: '♥', D: '♦', C: '♣' };
+const FACE = { 11: 'В', 12: 'Д', 13: 'К', 14: 'Т' };
+const params = new URLSearchParams(location.search);
+let myName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || '';
+let host = null;   // есть только у создателя комнаты (и в игре с ботом)
+let peer = null, conn = null, state = null, selected = null, seen = new Set(), deadline = 0;
+
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids.filter(Boolean));
+  return e;
+}
+const btn = (text, onclick, cls = '') => el('button', { textContent: text, onclick, className: 'btn ' + cls });
+const cleanName = (n) => String(n || 'Игрок').slice(0, 20);
+
+function showError(msg) {
+  const box = document.getElementById('error');
+  box.textContent = msg; box.style.display = 'block';
+  clearTimeout(showError.t); showError.t = setTimeout(() => box.style.display = 'none', 3500);
+}
+
+function reset() {
+  if (host) { clearTimeout(host.timer); clearTimeout(host.botTimer); }
+  const p = peer;
+  host = peer = conn = state = selected = null; seen = new Set();
+  if (p) p.destroy();
+}
+
+const linkCode = () => (params.get('room') || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '').toUpperCase();
+
+function topBar(title, back) {
+  return el('div', { className: 'top' },
+    el('button', { className: 'icon', textContent: '‹', onclick: back, ariaLabel: 'Назад' }),
+    el('h2', { textContent: title }), el('span', { style: 'width:40px' }));
+}
+
+function nameInput() {
+  const input = el('input', { placeholder: 'Ваше имя', value: myName, maxLength: 20, oninput: () => myName = input.value });
+  return input;
+}
+
+function menu() {
+  reset();
+  app.replaceChildren(
+    el('div', { className: 'logo', textContent: 'ДУРАК' }),
+    el('p', { className: 'suits', textContent: '♠♥♣♦' }),
+    el('div', { className: 'panel' }, nameInput()),
+    btn('👥 Играть с друзьями', friends),
+    btn('🤖 Играть с ботом', () => setup(true), 'alt'));
+}
+
+function friends() {
+  reset();
+  app.replaceChildren(topBar('Игра с друзьями', menu),
+    el('div', { className: 'panel' }, el('span', { className: 'label', textContent: 'Новая комната' }), btn('Создать комнату', () => setup(false))),
+    joinPanel());
+}
+
+function joinPanel() {
+  const code = el('input', { placeholder: 'Код комнаты', maxLength: 6, value: linkCode() });
+  return el('div', { className: 'panel' }, el('span', { className: 'label', textContent: 'Войти по коду' }), code,
+    btn('Войти', () => joinRoom(code.value.trim().toUpperCase()), 'alt'));
+}
+
+function choice(title, key, items, disabled = () => false) {
+  return [el('span', { className: 'label', textContent: title }),
+    el('div', { className: 'seg' }, ...items.map(([value, text]) => el('button', {
+      textContent: text, className: opts[key] === value ? 'on' : '', disabled: disabled(value),
+      onclick: () => { opts[key] = value; setup(setup.bot); },
+    })))];
+}
+
+function setup(bot) {
+  setup.bot = bot;
+  // В колоде 24 карты хватает только на четверых.
+  const limit = opts.deck === 24 ? 4 : 6;
+  if (opts.max > limit) opts.max = limit;
+  app.replaceChildren(topBar(bot ? 'Игра с ботом' : 'Настройки комнаты', bot ? menu : friends),
+    el('div', { className: 'panel' },
+      ...choice('Вид игры', 'mode', [['podkidnoy', 'Подкидной'], ['perevodnoy', 'Переводной']]),
+      ...choice('Карт в колоде', 'deck', [[24, '24'], [36, '36'], [52, '52']]),
+      ...(bot ? [] : choice('Максимум игроков', 'max', [2, 3, 4, 5, 6].map((n) => [n, String(n)]), (n) => n > limit)),
+      ...choice('Время на ход', 'time', [[15, '15 с'], [30, '30 с'], [60, '60 с']])),
+    btn(bot ? 'Начать игру' : 'Создать комнату', bot ? startBot : createRoom));
+}
+
+// ───── Сторона создателя ─────
+function newHost(code) {
+  return { ...opts, code, members: [{ id: 'host', name: cleanName(myName) }], conns: new Map(), game: null, timer: 0, botTimer: 0, deadline: 0 };
+}
+
+function startBot() {
+  reset();
+  host = newHost('');
+  host.members.push({ id: 'bot', name: 'Бот' });
+  hostAction('host', { type: 'start' });
+}
+
+function createRoom() {
+  reset();
+  if (!window.Peer) return showError('Не загрузился модуль связи. Проверьте интернет.');
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const code = [...crypto.getRandomValues(new Uint8Array(6))].map((b) => abc[b % abc.length]).join('');
+  app.replaceChildren(el('p', { textContent: 'Создаём комнату…' }), btn('Отмена', menu, 'alt'));
+  peer = new Peer(PREFIX + code);
+  peer.on('open', () => { host = newHost(code); broadcast(); });
+  peer.on('error', (e) => { showError('Ошибка связи: ' + e.type); if (!host) menu(); });
+  // Потеря связи с сервером знакомств не рвёт партию, но мешает входить новым.
+  peer.on('disconnected', () => { if (peer && !peer.destroyed) peer.reconnect(); });
+  peer.on('connection', (c) => {
+    c.on('data', (msg) => {
+      if (!host || !msg) return;
+      if (msg.type === 'join') {
+        if (host.members.some((m) => m.id === c.peer)) return;
+        if ((host.game && !host.game.over) || host.members.length >= host.max) {
+          return c.send({ type: 'refused', text: host.members.length >= host.max ? 'Комната заполнена' : 'Игра уже идёт' });
+        }
+        host.conns.set(c.peer, c);
+        host.members.push({ id: c.peer, name: cleanName(msg.name) });
+        broadcast();
+      } else if (msg.type === 'action' && host.conns.has(c.peer) && msg.action && msg.action.type !== 'start') {
+        try { hostAction(c.peer, msg.action); } catch (e) { c.send({ type: 'error', text: e.message }); }
+      }
+    });
+    c.on('close', () => drop(c.peer));
+  });
+}
+
+function drop(id) {
+  if (!host || !host.conns.delete(id)) return;
+  host.members = host.members.filter((m) => m.id !== id);
+  if (host.game) { host.game = null; clearTimeout(host.timer); showError('Игрок вышел, партия прервана'); }
+  broadcast();
+}
+
+function hostAction(id, action) {
+  if (action.type === 'start') {
+    if (host.game && !host.game.over) return;
+    host.game = createGame(host.members.map((m) => m.id), host.mode, host.deck);
+  } else {
+    if (!host.game) throw new Error('Игра не началась');
+    act(host.game, id, action);
+  }
+  clearTimeout(host.timer);
+  if (!host.game.over) {
+    host.deadline = Date.now() + host.time * 1000;
+    host.timer = setTimeout(onTimeout, host.time * 1000);
+  }
+  broadcast();
+  scheduleBot();
+}
+
+// Время вышло: защитник берёт, атакующие пасуют, первый ход делается младшей картой.
+function onTimeout() {
+  const g = host && host.game;
+  if (!g || g.over) return;
+  const id = (i) => g.players[i].id;
+  if (!g.table.length) {
+    const hand = viewFor(g, id(g.attacker)).moves.attack;
+    hostAction(id(g.attacker), { type: 'attack', card: cheapest(g, hand) });
+  } else if (viewFor(g, id(g.defender)).moves.take) {
+    hostAction(id(g.defender), { type: 'take' });
+  } else {
+    for (const p of g.players) {
+      if (g.table.length && viewFor(g, p.id).moves.pass) hostAction(p.id, { type: 'pass' });
+    }
+  }
+}
+
+const weight = (g, c) => parseInt(c, 10) + (c.slice(-1) === g.trump ? 20 : 0);
+const cheapest = (g, cards) => [...cards].sort((a, b) => weight(g, a) - weight(g, b))[0];
+
+function botMove(g) {
+  const m = viewFor(g, 'bot').moves;
+  const transfer = cheapest(g, m.transfer);
+  if (transfer && weight(g, transfer) < 20) return { type: 'transfer', card: transfer };
+  const defend = cheapest(g, Object.keys(m.defend).filter((c) => m.defend[c].length));
+  if (defend) return { type: 'defend', card: defend, target: m.defend[defend][0] };
+  if (m.take) return { type: 'take' };
+  const attack = cheapest(g, m.attack);
+  // Козыри и старшие карты бот не подкидывает.
+  if (attack && (!g.table.length || weight(g, attack) < 13)) return { type: 'attack', card: attack };
+  return m.pass ? { type: 'pass' } : null;
+}
+
+function scheduleBot() {
+  clearTimeout(host.botTimer);
+  if (!host.game || host.game.over || !host.members.some((m) => m.id === 'bot') || !botMove(host.game)) return;
+  host.botTimer = setTimeout(() => hostAction('bot', botMove(host.game)), 900);
+}
+
+function snapshot(id) {
+  return {
+    type: 'state', code: host.code, mode: host.mode, deck: host.deck, max: host.max, time: host.time, you: id, members: host.members,
+    left: Math.max(0, host.deadline - Date.now()),
+    game: host.game ? viewFor(host.game, id) : null,
+  };
+}
+
+function broadcast() {
+  for (const [id, c] of host.conns) c.send(snapshot(id));
+  receive(snapshot('host'));
+}
+
+// ───── Сторона гостя ─────
+function joinRoom(code) {
+  if (!code) return showError('Введите код комнаты');
+  reset();
+  if (!window.Peer) { showError('Не загрузился модуль связи. Проверьте интернет.'); return menu(); }
+  app.replaceChildren(el('p', { textContent: 'Подключаемся…' }), btn('Отмена', menu, 'alt'));
+  peer = new Peer();
+  peer.on('error', (e) => { showError(e.type === 'peer-unavailable' ? 'Комната не найдена' : 'Ошибка связи: ' + e.type); menu(); });
+  peer.on('open', () => {
+    conn = peer.connect(PREFIX + code, { reliable: true });
+    const mine = conn;
+    conn.on('open', () => conn.send({ type: 'join', name: cleanName(myName) }));
+    conn.on('data', (msg) => {
+      if (msg.type === 'state') receive(msg);
+      else if (msg.type === 'refused') { showError(msg.text); menu(); }
+      else if (msg.type === 'error') showError(msg.text);
+    });
+    conn.on('close', () => { if (conn === mine) { showError('Создатель комнаты отключился'); menu(); } });
+  });
+}
+
+// ───── Общий экран ─────
+function send(action) {
+  if (!host) return conn.send({ type: 'action', action });
+  try { hostAction('host', action); } catch (e) { showError(e.message); }
+}
+
+function receive(s) {
+  state = s; selected = null; deadline = Date.now() + s.left;
+  render();
+}
+
+function card(c, cls = '', onclick, key = '') {
+  const suit = c.slice(-1), rank = parseInt(c, 10);
+  const fresh = key && !seen.has(key + c);
+  if (key) seen.add(key + c);
+  return el('button', { className: `card ${'HD'.includes(suit) ? 'red' : ''} ${cls} ${fresh ? 'new' : ''}`, onclick },
+    el('b', {}, String(FACE[rank] || rank), el('small', { textContent: SYM[suit] })),
+    el('i', { textContent: SYM[suit] }));
+}
+
+function invite() {
+  const link = `${location.origin}${location.pathname}?room=${state.code}`;
+  const text = `Сыграем в дурака? Код комнаты: ${state.code}`;
+  if (tg && tg.initData) return tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`);
+  prompt('Отправьте эту ссылку другу', link);
+}
+
+const initial = (name) => el('div', { className: 'ava', textContent: (name || '?').charAt(0).toUpperCase() });
+
+function lobby() {
+  seen = new Set();
+  const seats = Array.from({ length: state.max }, (_, i) => {
+    const m = state.members[i];
+    return el('div', { className: `seat ${m ? 'full' : ''}` }, initial(m ? m.name : '+'), m ? m.name : 'Свободно');
+  });
+  app.replaceChildren(topBar('Комната', menu),
+    el('div', { className: 'panel' },
+      el('span', { textContent: 'Код для друзей' }), el('div', { className: 'code', textContent: state.code }),
+      el('div', { className: 'chips' }, ...[state.mode === 'perevodnoy' ? 'Переводной' : 'Подкидной', `Колода: ${state.deck}`, `${state.time} с на ход`]
+        .map((x) => el('span', { className: 'chip', textContent: x })))),
+    el('div', { className: 'seats' }, ...seats),
+    host && btn('Позвать друзей', invite, state.members.length > 1 ? 'alt' : ''),
+    host && state.members.length > 1 ? btn('Начать игру', () => send({ type: 'start' })) : el('p', { textContent: host ? 'Ждём соперников…' : 'Ждём, когда создатель начнёт…' }),
+    el('p', { className: 'chip', textContent: 'Создателю комнаты нельзя закрывать игру' }));
+}
+
+function play(c) {
+  const m = state.game.moves;
+  if (m.attack.includes(c)) return send({ type: 'attack', card: c });
+  const targets = m.defend[c] || [], transfer = m.transfer.includes(c);
+  if (targets.length === 1 && !transfer) return send({ type: 'defend', card: c, target: targets[0] });
+  if (targets.length || transfer) { selected = selected === c ? null : c; render(); }
+}
+
+function render() {
+  const g = state.game;
+  if (!g) return lobby();
+  const m = g.moves;
+  const names = Object.fromEntries(state.members.map((x) => [x.id, x.name]));
+  if (!g.table.length) for (const k of [...seen]) if (k.startsWith('t')) seen.delete(k);
+
+  // Соперники по кругу, начиная со следующего за вами.
+  const n = g.players.length;
+  const foes = el('div', { className: 'foes' }, ...Array.from({ length: n - 1 }, (_, k) => {
+    const i = (g.me + k + 1) % n, p = g.players[i];
+    return el('div', { className: `foe ${i === g.defender ? 'def' : i === g.attacker ? 'att' : ''}` },
+      initial(names[p.id]), el('div', { textContent: names[p.id] || 'Игрок' }),
+      el('div', { className: 'backs' }, ...Array.from({ length: Math.min(p.count, 6) }, () => el('span', { className: 'back' }))),
+      el('small', { textContent: `Карт: ${p.count}${p.passed ? ' · пас' : ''}` }));
+  }));
+
+  const red = 'HD'.includes(g.trump) ? 'red' : '';
+  const mid = el('div', { className: 'mid' },
+    el('div', { className: 'deck' }, g.deckSize ? card(g.trumpCard) : null, g.deckSize > 1 ? el('span', { className: 'back' }) : null),
+    el('span', { textContent: `В колоде: ${g.deckSize}` }),
+    el('span', {}, 'Козырь ', el('span', { className: `trump ${red}`, textContent: SYM[g.trump] })));
+
+  const table = el('div', { className: 'scene' }, el('div', { id: 'table' }, ...g.table.map((pair, t) => {
+    const can = selected && (m.defend[selected] || []).includes(t);
+    return el('div', { className: 'pair' },
+      card(pair.a, can ? 'target' : '', can ? () => send({ type: 'defend', card: selected, target: t }) : null, 't'),
+      pair.d && card(pair.d, '', null, 't'));
+  })));
+
+  let status;
+  if (g.over) status = g.fool === null ? '🤝 Ничья!' : g.fool === state.you ? '🤡 Вы остались в дураках' : `🏆 Дурак — ${names[g.fool] || 'соперник'}`;
+  else if (g.me === g.defender) status = g.taking ? 'Вы берёте карты' : g.table.length ? '🛡 Отбивайтесь' : '🛡 На вас ходят';
+  else if (m.pass) status = g.taking ? 'Соперник берёт: подкиньте или «Пас»' : 'Подкиньте или «Бито»';
+  else status = m.attack.length ? '⚔️ Ваш ход' : 'Ждём других игроков';
+
+  const hand = el('div', { id: 'hand' }, ...[...g.hand].sort((a, b) => weight(g, a) - weight(g, b)).map((c) => {
+    const usable = m.attack.includes(c) || m.transfer.includes(c) || (m.defend[c] || []).length;
+    return card(c, `${usable ? 'on' : 'off'} ${selected === c ? 'sel' : ''}`, () => play(c), 'h');
+  }));
+
+  app.replaceChildren(
+    topBar(state.mode === 'perevodnoy' ? 'Переводной' : 'Подкидной', () => { if (g.over || confirm('Выйти из партии?')) menu(); }),
+    foes, mid, g.over ? el('span') : el('div', { id: 'timer' }, el('span')), table,
+    el('div', { className: 'status', textContent: status }), hand,
+    el('div', { className: 'actions' },
+      m.take && btn('Беру', () => send({ type: 'take' }), 'alt'),
+      m.pass && btn(g.taking ? 'Пас' : 'Бито', () => send({ type: 'pass' })),
+      selected && m.transfer.includes(selected) && btn('Перевести', () => send({ type: 'transfer', card: selected })),
+      g.over && host && btn('Ещё партию', () => { seen = new Set(); send({ type: 'start' }); })));
+  tick();
+}
+
+function tick() {
+  const bar = document.querySelector('#timer span');
+  if (bar) bar.style.width = Math.max(0, (deadline - Date.now()) / (state.time * 1000) * 100) + '%';
+}
+setInterval(tick, 250);
+menu();
+if (linkCode()) friends();
+</script>
+</body>
+</html>
